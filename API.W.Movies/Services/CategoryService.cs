@@ -17,116 +17,68 @@ namespace API.W.Movies.Services
             _mapper = mapper;
         }
 
-        public async Task<bool> CategoryExistsByIdAsync(int id)
+        public async Task<ICollection<CategoryDto>> GetCategoriesAsync()
         {
-            throw new NotImplementedException();
+            var categories = await _categoryRepository.GetCategoriesAsync();
+            return _mapper.Map<ICollection<CategoryDto>>(categories);
         }
 
-        public async Task<bool> CategoryExistsByNameAsync(string name)
+        public async Task<CategoryDto?> GetCategoryAsync(int id)
         {
-            throw new NotImplementedException();
-        }
+            var category = await _categoryRepository.GetCategoryAsync(id);
 
-        public async Task<CategoryDto> CreateCategoryAsync(CategoryCreateUpdateDto categoryCreateDto)
-        {
-            //Validar si la categoría ya existe
-            var categoryExists = await _categoryRepository.CategoryExistsByNameAsync(categoryCreateDto.Name);
+            if (category == null)
+                return null;
 
-            if (categoryExists)
-            {
-                throw new InvalidOperationException($"Ya existe una categoría con el nombre de '{categoryCreateDto.Name}'");
-            }
-
-            //Mapear el DTO a la entidad
-            var category = _mapper.Map<Category>(categoryCreateDto);
-
-            //Crear la categoría en el repositorio
-            var categoryCreated = await _categoryRepository.CreateCategoryAsync(category);
-
-            if (!categoryCreated)
-            {
-                throw new Exception("Ocurrió un error al crear la categoría.");
-            }
-
-            //Mapear la entidad creada a DTO
             return _mapper.Map<CategoryDto>(category);
+        }
+
+        public async Task<CategoryDto> CreateCategoryAsync(CategoryCreateUpdateDto dto)
+        {
+            var exists = await _categoryRepository.CategoryExistsByNameAsync(dto.Name);
+
+            if (exists)
+                throw new InvalidOperationException($"Ya existe una categoría con el nombre '{dto.Name}'.");
+
+            var category = _mapper.Map<Category>(dto);
+            var created = await _categoryRepository.CreateCategoryAsync(category);
+
+            if (!created)
+                throw new Exception("Ocurrió un error al crear la categoría.");
+
+            return _mapper.Map<CategoryDto>(category);
+        }
+
+        public async Task<CategoryDto> UpdateCategoryAsync(int id, CategoryCreateUpdateDto dto)
+        {
+            var existing = await _categoryRepository.GetCategoryAsync(id);
+
+            if (existing == null)
+                throw new InvalidOperationException($"No se encontró la categoría con ID {id}.");
+
+            var nameExists = await _categoryRepository.CategoryExistsByNameAsync(dto.Name);
+
+            if (nameExists && dto.Name != existing.Name)
+                throw new InvalidOperationException($"Ya existe una categoría con el nombre '{dto.Name}'.");
+
+            _mapper.Map(dto, existing);
+
+            var updated = await _categoryRepository.UpdateCategoryAsync(existing);
+
+            if (!updated)
+                throw new Exception("Ocurrió un error al actualizar la categoría.");
+
+            return _mapper.Map<CategoryDto>(existing);
         }
 
         public async Task<bool> DeleteCategoryAsync(int id)
         {
-            //Verificar si la categoría existe
-            var categoryExists = await _categoryRepository.GetCategoryAsync(id);
+            var exists = await _categoryRepository.GetCategoryAsync(id);
 
-            if (categoryExists == null)
-            {
-                throw new InvalidOperationException($"No se encontró la categoría con ID: '{id}'");
-            }
+            if (exists == null)
+                throw new InvalidOperationException($"No se encontró la categoría con ID {id}.");
 
-            //Eliminar la categoría del repositorio
-            var categoryDeleted = await _categoryRepository.DeleteCategoryAsync(id);
-
-            if (!categoryDeleted)
-            {
-                throw new Exception("Ocurrió un error al eliminar la categoría.");
-            }
-
-            return categoryDeleted;
-        }
-
-        public async Task<ICollection<CategoryDto>> GetCategoriesAsync()
-        {
-            // Obtener las categorías del repositorio
-            var categories = await _categoryRepository.GetCategoriesAsync();
-
-            // Mapear toda la colección de una vez
-            return _mapper.Map<ICollection<CategoryDto>>(categories);
-        }
-
-
-        public async Task<CategoryDto> GetCategoryAsync(int id)
-        {
-            // Obtener la categoría del repositorio
-            var category = await _categoryRepository.GetCategoryAsync(id);
-
-            if (category == null)
-            {
-                throw new InvalidOperationException($"No se encontró la categoría con ID: '{id}'");
-            }
-
-            // Mapear toda la colección de una vez
-            return _mapper.Map<CategoryDto>(category);
-        }
-
-        public async Task<CategoryDto> UpdateCategoryAsync(CategoryCreateUpdateDto dto, int id)
-        {
-            //Validar si la categoría ya existe
-            var categoryExists = await _categoryRepository.GetCategoryAsync(id);
-
-            if (categoryExists == null)
-            {
-                throw new InvalidOperationException($"No se encontró la categoría con ID: '{id}'");
-            }
-
-            var nameExists = await _categoryRepository.CategoryExistsByNameAsync(dto.Name);
-
-            if (nameExists)
-            {
-                throw new InvalidOperationException($"Ya existe una categoría con el nombre de '{dto.Name}'");
-            }
-
-            //Mapear el DTO a la entidad
-            _mapper.Map(dto, categoryExists);
-
-            //Actualizamos la categoria en el repositorio
-            var categoryUpdated = await _categoryRepository.UpdateCategoryAsync(categoryExists);
-
-            if (!categoryUpdated)
-            {
-                throw new Exception("Ocurrió un error al actualizar la categoría.");
-            }
-
-            //Retornar el DTO actualizado
-            return _mapper.Map<CategoryDto>(categoryExists);
+            return await _categoryRepository.DeleteCategoryAsync(id);
         }
     }
 }

@@ -5,13 +5,15 @@ using API.W.Movies.Repository.IRepository;
 using API.W.Movies.Services;
 using API.W.Movies.Services.IServices;
 using Microsoft.EntityFrameworkCore;
+using AutoMapper;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("SqlConnection")));
-builder.Services.AddAutoMapper(cfg => cfg.AddProfile<Mappers>());
-
+builder.Services.AddAutoMapper(typeof(Mappers));
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IMovieService, MovieService>();
 //Services
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 

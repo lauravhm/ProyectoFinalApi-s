@@ -92,7 +92,7 @@ namespace API.W.Movies.Controllers
 
             try
             {
-                var updatedCategory = await _categoryService.UpdateCategoryAsync(dto, id);
+                var updatedCategory = await _categoryService.UpdateCategoryAsync(id, dto);
                 return Ok(updatedCategory);
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("Ya existe"))

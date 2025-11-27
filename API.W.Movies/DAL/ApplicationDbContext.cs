@@ -5,12 +5,14 @@ namespace API.W.Movies.DAL
 {
     public class ApplicationDbContext : DbContext
     {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options) // -- ESTO FALTABA
         {
-
         }
 
-        //Sección para crear el dbset de las entidades o modelos
+        // Sección para crear el DbSet de las entidades o modelos
         public DbSet<Category> Categories { get; set; }
+        public DbSet<Movie> Movies { get; set; }
+
     }
 }

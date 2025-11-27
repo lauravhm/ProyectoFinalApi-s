@@ -8,8 +8,13 @@ namespace API.W.Movies.MoviesMapper
     {
         public Mappers()
         {
+            // Category
             CreateMap<Category, CategoryDto>().ReverseMap();
             CreateMap<Category, CategoryCreateUpdateDto>().ReverseMap();
+
+            // Movie
+            CreateMap<Movie, MovieDto>().ReverseMap();
+            CreateMap<Movie, MovieCreateUpdateDto>().ReverseMap();
         }
     }
 }

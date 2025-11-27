@@ -1,14 +1,18 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace API.W.Movies.DAL.Models
 {
     public class AuditBase
     {
-        [Key] //Este data annotation indica que el campo es la clave primaria
+        [Key] //Id como clave primaria
         public virtual int Id { get; set; }
 
-        public virtual DateTime CreatedDate { get; set; }
+        // Se asigna automáticamente cuando se crea un registro
+        public virtual DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
+        // Fecha de modificación opcional (puede ser null)
         public virtual DateTime? ModifiedDate { get; set; }
     }
 }
+
