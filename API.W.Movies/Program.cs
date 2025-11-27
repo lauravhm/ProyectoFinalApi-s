@@ -9,26 +9,41 @@ using AutoMapper;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("SqlConnection")));
-builder.Services.AddAutoMapper(typeof(Mappers));
-builder.Services.AddScoped<IMovieRepository, MovieRepository>();
-builder.Services.AddScoped<IMovieService, MovieService>();
-//Services
-builder.Services.AddScoped<ICategoryService, CategoryService>();
+// -----------------------------------------
+// 1. CONNECTION STRING + DB CONTEXT
+// -----------------------------------------
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SqlConnection")));
 
-//Repositories
+// -----------------------------------------
+// 2. AUTOMAPPER
+// -----------------------------------------
+builder.Services.AddAutoMapper(typeof(Mappers));
+
+// -----------------------------------------
+// 3. REPOSITORIES
+// -----------------------------------------
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
+// -----------------------------------------
+// 4. SERVICES
+// -----------------------------------------
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
+// -----------------------------------------
+// 5. CONTROLLERS + SWAGGER
+// -----------------------------------------
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// -----------------------------------------
+// 6. MIDDLEWARE
+// -----------------------------------------
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

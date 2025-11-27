@@ -1,7 +1,6 @@
 using API.W.Movies.DAL.Models;
-using API.W.Movies.Repository.IRepository;
-using API.W.Movies.Services.IServices;
 using API.W.Movies.DAL.Models.Dtos;
+using API.W.Movies.Repository.IRepository;
 using AutoMapper;
 
 namespace API.W.Movies.Services.IServices
@@ -31,7 +30,6 @@ namespace API.W.Movies.Services.IServices
 
         public async Task<MovieDto> CreateMovieAsync(MovieCreateUpdateDto dto)
         {
-            // Validar nombre duplicado
             var exists = await _movieRepository.MovieExistsByNameAsync(dto.Name);
             if (exists)
                 throw new InvalidOperationException($"Ya existe una película con el nombre '{dto.Name}'.");

@@ -12,9 +12,13 @@ namespace API.W.Movies.MoviesMapper
             CreateMap<Category, CategoryDto>().ReverseMap();
             CreateMap<Category, CategoryCreateUpdateDto>().ReverseMap();
 
-            // Movie
-            CreateMap<Movie, MovieDto>().ReverseMap();
-            CreateMap<Movie, MovieCreateUpdateDto>().ReverseMap();
+            // Movie → MovieDto
+            CreateMap<Movie, MovieDto>()
+                .ForMember(dest => dest.CategoryName,
+                opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : null));
+
+            // MovieCreateUpdateDto → Movie (solo en una dirección)
+            CreateMap<MovieCreateUpdateDto, Movie>();
         }
     }
 }
