@@ -1,4 +1,3 @@
-using API.W.Movies;
 using API.W.Movies.DAL;
 using API.W.Movies.DAL.Models;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +16,7 @@ namespace API.W.Movies.Repository.IRepository
         public async Task<ICollection<Movie>> GetMoviesAsync()
         {
             return await _context.Movies
+                .Include(m => m.Category)
                 .OrderBy(m => m.Name)
                 .ToListAsync();
         }
@@ -24,6 +24,7 @@ namespace API.W.Movies.Repository.IRepository
         public async Task<Movie?> GetMovieAsync(int id)
         {
             return await _context.Movies
+                .Include(m => m.Category)
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 

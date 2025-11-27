@@ -33,7 +33,7 @@ namespace API.W.Movies.Controllers
             var movie = await _movieService.GetMovieAsync(id);
 
             if (movie == null)
-                return NotFound(new { Message = $"No se encontró la película con ID {id}" });
+                return NotFound(new { Message = $"No existe una película con ID {id}." });
 
             return Ok(movie);
         }
@@ -79,7 +79,7 @@ namespace API.W.Movies.Controllers
                 var updatedMovie = await _movieService.UpdateMovieAsync(dto, id);
                 return Ok(updatedMovie);
             }
-            catch (InvalidOperationException ex) when (ex.Message.Contains("No se encontró"))
+            catch (InvalidOperationException ex) when (ex.Message.Contains("No existe"))
             {
                 return NotFound(new { ex.Message });
             }
@@ -91,18 +91,20 @@ namespace API.W.Movies.Controllers
 
         // DELETE: api/movies/{id}
         [HttpDelete("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult> DeleteMovieAsync(int id)
         {
-            try
-            {
-                var deleted = await _movieService.DeleteMovieAsync(id);
-                return Ok(new { Message = "Película eliminada correctamente" });
-            }
-            catch (InvalidOperationException ex) when (ex.Message.Contains("No se encontró"))
-            {
-                return NotFound(new { ex.Message });
-            }
+            var exists = await _movieService.MovieExistsByIdAsync(id);
+            if (!exists)
+                return NotFound(new { Message = $"No existe una película con ID {id}." });
+
+            var deleted = await _movieService.DeleteMovieAsync(id);
+
+            if (!deleted)
+                return StatusCode(500, new { Message = "Error eliminando la película." });
+
+            return Ok(new { Message = "Película eliminada correctamente." });
         }
     }
 }

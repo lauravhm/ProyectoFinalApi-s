@@ -4,7 +4,7 @@ public class MovieCreateUpdateDto
 {
     [Required]
     [MaxLength(100)]
-    public string Name { get; set; }= string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     [Required]
     public int Duration { get; set; }
@@ -14,5 +14,8 @@ public class MovieCreateUpdateDto
 
     [Required]
     [MaxLength(10)]
-    public string Clasification { get; set; }= string.Empty;
+    public string Clasification { get; set; } = string.Empty;
+
+    [Required]
+    public int CategoryId { get; set; }
 }

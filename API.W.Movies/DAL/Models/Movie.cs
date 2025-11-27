@@ -4,7 +4,6 @@ namespace API.W.Movies.DAL.Models
 {
     public class Movie : AuditBase
     {
-        [Key]
         public int Id { get; set; }
 
         [Required]
@@ -20,8 +19,14 @@ namespace API.W.Movies.DAL.Models
         [Required]
         [MaxLength(10)]
         public string Clasification { get; set; } = string.Empty;
+
         public DateTime CreatedDate { get; set; }
         public DateTime? UpdatedDate { get; set; }
 
+        // 🔥 Foreign key
+        public int CategoryId { get; set; }
+
+        // 🔥 Navigation property
+        public Category? Category { get; set; }
     }
 }
